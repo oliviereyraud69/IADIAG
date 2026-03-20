@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Readiness Diagnostic – Powered by DORA 2025</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badges">
+    <span class="badge badge-purple">🤖 AI Readiness Diagnostic</span>
+    <span class="badge badge-green">Powered by DORA AI Capabilities Model 2025</span>
+  </div>
+  <h1>Évaluez la maturité IA<br><span>de votre organisation</span></h1>
+  <p>30 questions · 6 piliers · Basé sur 5 000 professionnels tech · Résultats + Roadmap instantanés</p>
+  <div class="hero-meta">
+    <span>⏱️ 8 minutes</span>
+    <span>📊 Radar actuel vs cible</span>
+    <span>🎯 Recommandations DORA</span>
+    <span>🔒 Confidentiel</span>
+  </div>
+</div>
+
+<nav class="progress-wrap">
+  <div class="progress-steps" id="progress-steps">
+    <div class="step-tab active" data-step="0">Accueil</div>
+    <div class="step-tab" data-step="1">Vision</div>
+    <div class="step-tab" data-step="2">Data</div>
+    <div class="step-tab" data-step="3">Usage</div>
+    <div class="step-tab" data-step="4">Engineering</div>
+    <div class="step-tab" data-step="5">Platform</div>
+    <div class="step-tab" data-step="6">Gen AI</div>
+    <div class="step-tab" data-step="7">Résultats</div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- STEP 0 -->
+  <div id="step-0" class="step-panel active">
+    <div class="landing-card">
+      <h2>Où en est vraiment votre organisation avec l'IA ?</h2>
+      <p>Ce diagnostic évalue votre maturité sur les 6 piliers prouvés scientifiquement par DORA (Google) pour amplifier l'impact de l'IA. Aucune information personnelle requise pour commencer.</p>
+      <div class="landing-grid">
+        <div class="landing-feat"><div class="feat-icon">🏛️</div><div class="feat-title">Vision &amp; Gouvernance</div><div class="feat-desc">Stratégie, AI policy, sponsorship</div></div>
+        <div class="landing-feat"><div class="feat-icon">🗄️</div><div class="feat-title">Data &amp; Écosystème</div><div class="feat-desc">Qualité, accès, RAG, contexte IA</div></div>
+        <div class="landing-feat"><div class="feat-icon">⚡</div><div class="feat-title">Usage &amp; Adoption</div><div class="feat-desc">User focus, cas d'usage, mesure</div></div>
+        <div class="landing-feat"><div class="feat-icon">⚙️</div><div class="feat-title">Engineering &amp; Delivery</div><div class="feat-desc">Versioning, petits lots, feature flags</div></div>
+        <div class="landing-feat"><div class="feat-icon">🚀</div><div class="feat-title">Platform &amp; Scaling</div><div class="feat-desc">Plateforme interne, industrialisation</div></div>
+        <div class="landing-feat new"><div class="feat-icon">🧠</div><div class="feat-title">Gen AI Engineering<span class="new-tag">NOUVEAU</span></div><div class="feat-desc">Context eng., evals, guardrails, obs.</div></div>
+      </div>
+      <div class="dora-mention">
+        <span>📖 Basé sur le</span>
+        <strong>DORA AI Capabilities Model 2025</strong>
+        <span>— 100h d'interviews · 5 000 professionnels · Google</span>
+      </div>
+      <button class="btn-primary btn-xl" id="btn-start">Démarrer le diagnostic →</button>
+    </div>
+  </div>
+
+  <!-- STEPS 1-6 -->
+  <div id="step-1" class="step-panel"></div>
+  <div id="step-2" class="step-panel"></div>
+  <div id="step-3" class="step-panel"></div>
+  <div id="step-4" class="step-panel"></div>
+  <div id="step-5" class="step-panel"></div>
+  <div id="step-6" class="step-panel"></div>
+
+  <!-- STEP 7 : RESULTS -->
+  <div id="step-7" class="step-panel">
+    <div class="export-bar">
+      <button class="btn-secondary" id="btn-restart">🔄 Recommencer</button>
+      <button class="btn-secondary" id="btn-print">🖨️ Imprimer</button>
+      <button class="btn-secondary" id="btn-csv">⬇️ Export CSV</button>
+    </div>
+
+    <div class="result-hero">
+      <div class="score-ring" id="score-ring">
+        <svg class="ring-svg" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#2A2A45" stroke-width="8"/>
+          <circle id="ring-arc" cx="60" cy="60" r="52" fill="none" stroke="#6C3BFF" stroke-width="8"
+            stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327"
+            transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1.2s ease"/>
+        </svg>
+        <div class="ring-inner">
+          <div id="global-score-display"></div>
+          <div class="score-unit">/5</div>
+        </div>
+      </div>
+      <div class="maturity-label" id="maturity-label"></div>
+      <div class="maturity-desc" id="maturity-desc"></div>
+      <div class="dora-tag" id="dora-cluster"></div>
+    </div>
+
+    <div class="chart-card">
+      <h3>📡 Radar de maturité IA — Actuel vs Cible</h3>
+      <canvas id="radarChart" height="360"></canvas>
+    </div>
+
+    <div class="pillars-grid" id="pillars-grid"></div>
+
+    <div class="section-header">
+      <h2>🎯 Recommandations prioritaires</h2>
+      <p>Classées par score croissant — basées sur le DORA AI Capabilities Model 2025</p>
+    </div>
+    <div id="recos-container"></div>
+
+    <!-- CTA LEAD -->
+    <div class="cta-section">
+      <div class="cta-top">
+        <div class="cta-left">
+          <h3>Passons à l'étape<br><span>suivante ensemble</span> 🚀</h3>
+          <p>Votre diagnostic révèle des opportunités concrètes. Nos experts combinent l'approche DORA et l'accompagnement terrain pour construire votre roadmap IA sur-mesure.</p>
+          <ul class="cta-benefits">
+            <li>Atelier de cadrage gratuit 2h avec un expert IA</li>
+            <li>Roadmap 90 jours personnalisée basée sur votre score</li>
+            <li>Rapport PDF complet envoyé par email</li>
+            <li>Benchmarks sectoriels DORA 2025</li>
+            <li>Identification des quick wins à fort ROI</li>
+          </ul>
+        </div>
+        <div class="cta-right">
+          <div id="cta-form-wrap" class="cta-form-card">
+            <h4>📅 Continuons l'échange</h4>
+            <div class="form-sub">Aucun engagement · Réponse sous 24h</div>
+            <div class="form-row">
+              <div class="form-group"><label>Prénom *</label><input type="text" id="f-prenom" placeholder="Jean"></div>
+              <div class="form-group"><label>Nom *</label><input type="text" id="f-nom" placeholder="Dupont"></div>
+            </div>
+            <div class="form-group"><label>Email pro *</label><input type="email" id="f-email" placeholder="jean@entreprise.com"></div>
+            <div class="form-group"><label>Société *</label><input type="text" id="f-societe" placeholder="Votre entreprise"></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Rôle</label>
+                <select id="f-role"><option value="">--</option>
+                  <option>COMEX / Dirigeant</option><option>DSI / CTO</option><option>CDO / Data Officer</option>
+                  <option>Directeur Métier</option><option>Chef de projet / PMO</option>
+                  <option>Architecte / Tech Lead</option><option>Ingénieur / Dev</option>
+                  <option>Consultant</option><option>Autre</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Secteur</label>
+                <select id="f-secteur"><option value="">--</option>
+                  <option>Assurance</option><option>Banque / Finance</option><option>Services IT / ESN</option>
+                  <option>Industrie</option><option>Retail</option><option>Santé</option>
+                  <option>Énergie</option><option>Transport</option><option>Télécoms / Médias</option>
+                  <option>Service public</option><option>Autre</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn-cta" id="btn-submit-lead">🤝 Oui, je veux être accompagné(e)</button>
+            <div class="form-mention">En soumettant, vous acceptez d'être recontacté(e) par notre équipe.</div>
+          </div>
+          <div id="cta-success" class="cta-success">
+            <div class="success-icon">🎉</div>
+            <h4>Super, c'est noté !</h4>
+            <p>Un expert vous contacte sous <strong>24h</strong> pour planifier votre atelier gratuit.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
