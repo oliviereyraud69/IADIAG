@@ -1,0 +1,17 @@
+{
+  "name": "iadiag",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AI Readiness Diagnostic - Powered by DORA 2025",
+  "scripts": {
+    "lint:html": "htmlhint index.html",
+    "lint:css": "stylelint style.css",
+    "lint:js": "eslint app.js data.js",
+    "lint": "npm run lint:html && npm run lint:css && npm run lint:js"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "htmlhint": "^1.1.4",
+    "stylelint": "^16.9.0"
+  }
+}
