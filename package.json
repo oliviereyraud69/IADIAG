@@ -1,0 +1,15 @@
+{
+  "name": "iadiag",
+  "private": true,
+  "scripts": {
+    "lint:js": "for f in *.js; do node --check \"$f\" || exit 1; done",
+    "lint:html": "htmlhint *.html",
+    "lint:css": "stylelint \"*.css\"",
+    "lint": "npm run lint:js && npm run lint:html && npm run lint:css"
+  },
+  "devDependencies": {
+    "htmlhint": "^1.1.4",
+    "stylelint": "^16.10.0",
+    "stylelint-config-recommended": "^15.0.0"
+  }
+}
