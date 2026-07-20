@@ -15,6 +15,7 @@
 }
 
 *{box-sizing:border-box;}
+[hidden]{display:none !important;}
 html,body{margin:0;padding:0;}
 body{
   background:var(--bg);
@@ -162,7 +163,14 @@ audio{width:100%;height:40px;}
 
 .summary-content{font-size:14px;line-height:1.65;white-space:pre-wrap;}
 .summary-content:empty::before{content:"Pas encore de compte-rendu.";color:var(--text-dim);}
-.summary-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.summary-actions,.summary-empty-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+
+.paste-box{margin-top:12px;display:flex;flex-direction:column;gap:8px;}
+.paste-box textarea{
+  width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+  padding:10px 12px;border-radius:10px;font-size:13px;font-family:inherit;resize:vertical;
+}
+.paste-actions{display:flex;gap:8px;}
 
 .transcript-content{
   font-size:13px;line-height:1.6;color:var(--text-dim);white-space:pre-wrap;

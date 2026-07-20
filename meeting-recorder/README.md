@@ -1,31 +1,28 @@
 # Réunion IA
 
-PWA type Plaud pour enregistrer des réunions et générer un compte-rendu, pensée pour minimiser la consommation de tokens IA.
+PWA type Plaud pour enregistrer des réunions et préparer un compte-rendu, sans clé API et en minimisant la consommation de tokens IA.
 
 ## Comment ça marche
 
 1. **Enregistrement** — capture audio via `MediaRecorder` (micro du téléphone/Mac), stockée localement (IndexedDB), rien n'est envoyé nulle part à ce stade.
 2. **Transcription** — faite **sur l'appareil** pendant l'enregistrement (Web Speech API, moteur natif de Safari/Apple). Gratuite, privée, **zéro token IA consommé**.
-3. **Compte-rendu** — un **unique appel** à l'API Claude (modèle Haiku par défaut, le moins cher) envoie uniquement le texte transcrit et nettoyé, avec un prompt qui impose une sortie courte et structurée (Résumé / Décisions / Actions / Points de vigilance), sortie plafonnée en tokens. Pas de multi-appels, pas de renvoi de l'audio.
+3. **Compte-rendu** — pas d'appel API automatique : un bouton **« Copier le prompt pour Claude.ai »** met dans le presse-papiers un prompt tout prêt (instructions + transcription nettoyée) et ouvre claude.ai dans un nouvel onglet. Tu colles le prompt, récupères la réponse de Claude, puis la colles dans l'app via **« Coller le compte-rendu »** — elle est alors sauvegardée et affichée en local.
 4. Tout est stocké en local dans le navigateur ; supprimer l'app/les données efface les enregistrements.
 
-## Pourquoi c'est économe en tokens
+## Pourquoi c'est économe en tokens (et sans clé API)
 
-- La transcription (la partie la plus longue/coûteuse d'habitude) est gratuite car faite localement, pas via une API IA facturée au token/à la minute.
-- Un seul appel IA par réunion, en fin de process — jamais de résumé automatique en boucle.
-- Le texte est nettoyé côté client (espaces, répétitions immédiates) avant envoi.
-- Le prompt système impose un format court ; la sortie est plafonnée (`max_tokens` ≈ 700–1600 selon la longueur de la réunion).
-- Le modèle utilisé par défaut est Claude Haiku (rapide et économique), configurable via une variable d'environnement si besoin de plus de finesse.
+- La transcription (la partie la plus longue/coûteuse d'habitude) est gratuite car faite localement, pas via une API facturée au token/à la minute.
+- Aucune fonction serverless, aucune clé Anthropic à gérer : tu utilises ton compte claude.ai existant (y compris un compte pro/entreprise où la création de clés API en self-service est désactivée).
+- Le prompt copié impose un format court et structuré (Résumé / Décisions / Actions / Points de vigilance) — pas de recopie de la transcription brute dans la réponse.
+- Un seul échange par réunion, à la demande — jamais de résumé automatique en boucle.
 
 ## Déploiement (Vercel)
 
+Purement statique — aucune variable d'environnement, aucune fonction serverless.
+
 1. Sur [vercel.com](https://vercel.com), créer un nouveau projet à partir de ce repo.
 2. Dans les réglages du projet, mettre **Root Directory** = `meeting-recorder`.
-3. Variables d'environnement (Project Settings → Environment Variables) :
-   - `ANTHROPIC_API_KEY` (obligatoire) — ta clé depuis [console.anthropic.com](https://console.anthropic.com). Elle reste **côté serveur**, jamais exposée au navigateur.
-   - `APP_SECRET` (optionnel) — si définie, une clé d'accès sera demandée côté app (Réglages) avant de pouvoir générer un compte-rendu. Utile si le lien Vercel est partagé/devinable et que tu veux éviter que quelqu'un d'autre déclenche des appels sur ta clé.
-   - `CLAUDE_MODEL` (optionnel) — pour changer de modèle, ex. `claude-sonnet-5` si tu veux des CR plus fins (plus cher).
-4. Déployer. L'app est servie en HTTPS, requis pour le micro.
+3. Déployer. L'app est servie en HTTPS, requis pour le micro.
 
 ## Installation sur iPhone
 
@@ -44,4 +41,4 @@ cd meeting-recorder
 npx serve .
 ```
 
-`localhost` est traité comme sécurisé par les navigateurs, donc le micro fonctionne sans HTTPS en local. L'appel `/api/summarize` nécessite en revanche `vercel dev` (ou un déploiement) pour s'exécuter, puisque c'est une fonction serverless.
+`localhost` est traité comme sécurisé par les navigateurs, donc le micro fonctionne sans HTTPS en local.

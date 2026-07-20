@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Réunion IA — Enregistrement &amp; Compte-rendu</title>
-<meta name="description" content="Enregistre tes réunions, transcription sur l'appareil, compte-rendu généré par IA en un seul appel.">
+<meta name="description" content="Enregistre tes réunions, transcription sur l'appareil, compte-rendu via un prompt prêt à coller dans Claude.ai.">
 
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4338CA">
@@ -69,13 +69,27 @@
     <div class="section" id="summary-section">
       <div class="section-head">
         <h2>📝 Compte-rendu</h2>
-        <button class="btn-small" id="btn-generate-summary">Générer</button>
       </div>
       <div class="summary-content" id="summary-content"></div>
+
+      <div class="summary-empty-actions" id="summary-empty-actions">
+        <button class="btn-small" id="btn-copy-prompt">📋 Copier le prompt pour Claude.ai</button>
+        <button class="btn-small" id="btn-paste-summary">✏️ Coller le compte-rendu</button>
+      </div>
+
+      <div class="paste-box" id="paste-box" hidden>
+        <textarea id="paste-textarea" rows="8" placeholder="Colle ici la réponse de Claude.ai…"></textarea>
+        <div class="paste-actions">
+          <button class="btn-small" id="btn-save-pasted">Enregistrer</button>
+          <button class="btn-small" id="btn-cancel-paste">Annuler</button>
+        </div>
+      </div>
+
       <div class="summary-actions" id="summary-actions" hidden>
         <button class="btn-small" id="btn-copy-summary">Copier</button>
         <button class="btn-small" id="btn-share-summary">Partager</button>
-        <button class="btn-small" id="btn-regen-summary">Régénérer</button>
+        <button class="btn-small" id="btn-edit-summary">Modifier</button>
+        <button class="btn-small" id="btn-copy-prompt-2">🔁 Recopier le prompt</button>
       </div>
     </div>
 
@@ -108,14 +122,8 @@
       <p class="field-hint">Transcription faite localement par le navigateur (Speech Recognition d'Apple sur Safari) — gratuit, aucun token IA consommé.</p>
     </div>
     <div class="section">
-      <h2>🔒 Sécurité</h2>
-      <label class="field-label" for="app-secret">Clé d'accès (optionnelle)</label>
-      <input type="password" id="app-secret" placeholder="Laisser vide si non configurée côté serveur">
-      <p class="field-hint">Si tu as défini <code>APP_SECRET</code> sur Vercel, saisis la même valeur ici pour autoriser la génération de compte-rendu.</p>
-    </div>
-    <div class="section">
       <h2>ℹ️ À propos</h2>
-      <p class="field-hint">Enregistrements et transcriptions stockés uniquement sur cet appareil (IndexedDB). Seul le texte de la transcription est envoyé — une fois — au modèle IA pour générer le compte-rendu.</p>
+      <p class="field-hint">Enregistrements et transcriptions stockés uniquement sur cet appareil (IndexedDB). Le compte-rendu n'est pas généré automatiquement : tu copies un prompt tout prêt vers Claude.ai (avec ton compte existant, sans clé API), puis tu colles la réponse dans l'app.</p>
     </div>
   </div>
 </template>

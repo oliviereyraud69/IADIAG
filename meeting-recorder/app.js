@@ -150,9 +150,44 @@
   const settings = {
     get lang() { return localStorage.getItem('mr_lang') || 'fr-FR'; },
     set lang(v) { localStorage.setItem('mr_lang', v); },
-    get secret() { return localStorage.getItem('mr_secret') || ''; },
-    set secret(v) { localStorage.setItem('mr_secret', v); },
   };
+
+  // Instructions pasted into Claude.ai along with the transcript — same structured,
+  // token-lean format whether generated via API or read by a human in claude.ai.
+  const SUMMARY_INSTRUCTIONS = `Tu rédiges des comptes-rendus de réunion en français à partir d'une transcription brute issue de reconnaissance vocale (donc imparfaite, avec hésitations et répétitions).
+
+Réponds UNIQUEMENT en Markdown, avec exactement cette structure, sans texte avant ni après :
+
+## Résumé
+(3 à 5 phrases maximum, l'essentiel seulement)
+
+## Décisions
+- ...
+
+## Actions
+- [Responsable ou "Non précisé"] Action — échéance si mentionnée, sinon "Non précisée"
+
+## Points de vigilance / Questions ouvertes
+- ...
+
+Règles strictes :
+- Sois synthétique : ne recopie jamais la transcription, ne paraphrase pas en boucle.
+- Ignore hésitations, répétitions et erreurs de transcription évidentes.
+- N'invente aucune information absente de la transcription.
+- Si une section n'a rien à afficher, écris "- Aucune".`;
+
+  function buildSummaryPrompt(record) {
+    return [
+      SUMMARY_INSTRUCTIONS,
+      '',
+      `Titre: ${record.title}`,
+      `Date: ${new Date(record.createdAt).toLocaleString('fr-FR')}`,
+      `Durée: ${fmtDuration(record.durationSec)}`,
+      '',
+      'Transcription:',
+      record.transcript.trim(),
+    ].join('\n');
+  }
 
   // ---------------------------------------------------------------------
   // Recorder controller
@@ -525,52 +560,50 @@
 
     const summaryContent = $('#summary-content');
     const summaryActions = $('#summary-actions');
-    const btnGenerate = $('#btn-generate-summary');
+    const summaryEmptyActions = $('#summary-empty-actions');
+    const pasteBox = $('#paste-box');
+    const pasteTextarea = $('#paste-textarea');
     const renderSummary = () => {
       summaryContent.innerHTML = record.summary ? renderMarkdown(record.summary) : '';
       summaryActions.hidden = !record.summary;
-      btnGenerate.hidden = !!record.summary;
+      summaryEmptyActions.hidden = !!record.summary;
     };
     renderSummary();
 
-    async function generate() {
+    async function copyPromptToClaude() {
       if (!record.transcript || !record.transcript.trim()) {
-        toast('Aucune transcription disponible pour ce enregistrement.');
+        toast('Aucune transcription disponible pour cet enregistrement.');
         return;
       }
-      btnGenerate.disabled = true;
-      btnGenerate.innerHTML = '<span class="spinner"></span>Génération…';
+      // window.open must stay the first statement so Safari still associates
+      // the popup with this click — an await before it can get it blocked.
+      window.open('https://claude.ai/new', '_blank');
       try {
-        const res = await fetch('api/summarize', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-app-secret': settings.secret },
-          body: JSON.stringify({
-            transcript: record.transcript,
-            title: record.title,
-            durationSec: record.durationSec,
-            dateISO: new Date(record.createdAt).toISOString(),
-          }),
-        });
-        if (!res.ok) {
-          const errBody = await res.json().catch(() => ({}));
-          throw new Error(errBody.error || `Erreur serveur (${res.status})`);
-        }
-        const data = await res.json();
-        record.summary = data.summary;
-        await dbPut(record);
-        renderSummary();
-        toast('Compte-rendu généré.');
+        await navigator.clipboard.writeText(buildSummaryPrompt(record));
+        toast('Prompt copié — colle-le dans l\'onglet Claude.ai ouvert.');
       } catch (err) {
-        console.error(err);
-        toast('Échec: ' + err.message);
-      } finally {
-        btnGenerate.disabled = false;
-        btnGenerate.textContent = 'Générer';
+        toast('Copie automatique impossible — réessaie ou copie la transcription manuellement.');
       }
     }
-    $('#btn-generate-summary').addEventListener('click', generate);
-    $('#btn-regen-summary').addEventListener('click', () => {
-      if (confirm('Régénérer le compte-rendu ? Cela consommera un nouvel appel IA.')) generate();
+    $('#btn-copy-prompt').addEventListener('click', copyPromptToClaude);
+    $('#btn-copy-prompt-2').addEventListener('click', copyPromptToClaude);
+
+    const openPasteBox = (prefill) => {
+      pasteTextarea.value = prefill || '';
+      pasteBox.hidden = false;
+      pasteTextarea.focus();
+    };
+    $('#btn-paste-summary').addEventListener('click', () => openPasteBox(''));
+    $('#btn-edit-summary').addEventListener('click', () => openPasteBox(record.summary));
+    $('#btn-cancel-paste').addEventListener('click', () => { pasteBox.hidden = true; });
+    $('#btn-save-pasted').addEventListener('click', async () => {
+      const text = pasteTextarea.value.trim();
+      if (!text) { toast('Rien à enregistrer.'); return; }
+      record.summary = text;
+      await dbPut(record);
+      pasteBox.hidden = true;
+      renderSummary();
+      toast('Compte-rendu enregistré.');
     });
 
     $('#btn-copy-summary').addEventListener('click', async () => {
@@ -607,10 +640,6 @@
     const langSelect = $('#lang-select');
     langSelect.value = settings.lang;
     langSelect.addEventListener('change', () => { settings.lang = langSelect.value; });
-
-    const secretInput = $('#app-secret');
-    secretInput.value = settings.secret;
-    secretInput.addEventListener('change', () => { settings.secret = secretInput.value; });
   }
 
   // ---------------------------------------------------------------------
