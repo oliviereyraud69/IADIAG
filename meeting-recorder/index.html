@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Réunion IA — Enregistrement &amp; Compte-rendu</title>
+<meta name="description" content="Enregistre tes réunions, transcription sur l'appareil, compte-rendu généré par IA en un seul appel.">
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4338CA">
+
+<!-- iOS home screen -->
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Réunion IA">
+
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app"></div>
+
+<!-- Templates (cloned by app.js, kept out of the main flow) -->
+<template id="tpl-home">
+  <header class="topbar">
+    <h1>🎙️ Réunion IA</h1>
+    <button class="icon-btn" id="btn-settings" title="Réglages">⚙️</button>
+  </header>
+  <div class="list" id="recording-list"></div>
+  <p class="empty-state" id="empty-state" hidden>Aucun enregistrement pour l'instant.<br>Appuie sur le bouton pour démarrer.</p>
+  <button class="fab" id="btn-new-recording" title="Nouvel enregistrement">●</button>
+</template>
+
+<template id="tpl-record">
+  <header class="topbar">
+    <button class="icon-btn" id="btn-cancel-record" title="Annuler">✕</button>
+    <span class="rec-status" id="rec-status">Prêt</span>
+    <span></span>
+  </header>
+  <div class="record-screen">
+    <div class="level-ring" id="level-ring">
+      <div class="level-dot" id="level-dot"></div>
+    </div>
+    <div class="timer" id="rec-timer">00:00</div>
+    <p class="live-transcript" id="live-transcript"></p>
+    <div class="record-controls">
+      <button class="ctrl-btn ctrl-secondary" id="btn-pause-resume" hidden>⏸️</button>
+      <button class="ctrl-btn ctrl-record" id="btn-toggle-record" title="Démarrer">●</button>
+      <button class="ctrl-btn ctrl-stop" id="btn-stop-record" hidden>⏹️</button>
+    </div>
+    <p class="rec-hint" id="rec-hint"></p>
+  </div>
+</template>
+
+<template id="tpl-detail">
+  <header class="topbar">
+    <button class="icon-btn" id="btn-back" title="Retour">←</button>
+    <span class="detail-title" id="detail-title-label">Réunion</span>
+    <button class="icon-btn" id="btn-delete" title="Supprimer">🗑️</button>
+  </header>
+  <div class="detail-body">
+    <input class="title-input" id="detail-title-input" placeholder="Titre de la réunion">
+    <div class="detail-meta" id="detail-meta"></div>
+
+    <audio id="audio-player" controls></audio>
+
+    <div class="section" id="summary-section">
+      <div class="section-head">
+        <h2>📝 Compte-rendu</h2>
+        <button class="btn-small" id="btn-generate-summary">Générer</button>
+      </div>
+      <div class="summary-content" id="summary-content"></div>
+      <div class="summary-actions" id="summary-actions" hidden>
+        <button class="btn-small" id="btn-copy-summary">Copier</button>
+        <button class="btn-small" id="btn-share-summary">Partager</button>
+        <button class="btn-small" id="btn-regen-summary">Régénérer</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head collapsible" id="transcript-toggle">
+        <h2>💬 Transcription</h2>
+        <span class="chevron" id="transcript-chevron">▾</span>
+      </div>
+      <div class="transcript-content" id="transcript-content" hidden></div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-settings">
+  <header class="topbar">
+    <button class="icon-btn" id="btn-back-settings" title="Retour">←</button>
+    <span class="detail-title">Réglages</span>
+    <span></span>
+  </header>
+  <div class="detail-body">
+    <div class="section">
+      <h2>🎧 Transcription</h2>
+      <label class="field-label" for="lang-select">Langue de reconnaissance vocale</label>
+      <select id="lang-select">
+        <option value="fr-FR">Français</option>
+        <option value="en-US">English (US)</option>
+        <option value="es-ES">Español</option>
+        <option value="de-DE">Deutsch</option>
+      </select>
+      <p class="field-hint">Transcription faite localement par le navigateur (Speech Recognition d'Apple sur Safari) — gratuit, aucun token IA consommé.</p>
+    </div>
+    <div class="section">
+      <h2>🔒 Sécurité</h2>
+      <label class="field-label" for="app-secret">Clé d'accès (optionnelle)</label>
+      <input type="password" id="app-secret" placeholder="Laisser vide si non configurée côté serveur">
+      <p class="field-hint">Si tu as défini <code>APP_SECRET</code> sur Vercel, saisis la même valeur ici pour autoriser la génération de compte-rendu.</p>
+    </div>
+    <div class="section">
+      <h2>ℹ️ À propos</h2>
+      <p class="field-hint">Enregistrements et transcriptions stockés uniquement sur cet appareil (IndexedDB). Seul le texte de la transcription est envoyé — une fois — au modèle IA pour générer le compte-rendu.</p>
+    </div>
+  </div>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>
