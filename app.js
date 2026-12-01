@@ -280,9 +280,9 @@ function exportCSV() {
   const rows = [['Pilier','DORA Capability','Score','Niveau','Poids']];
   PILLARS.forEach(p => {
     const s = getPillarScore(p.id);
-    rows.push([p.name, p.dora, s.toFixed(2), getMaturity(s).label.replace(/[🌱🔧📈💡🏆]/g,'').trim(), (p.weight*100)+'%']);
+    rows.push([p.name, p.dora, s.toFixed(2), getMaturity(s).label.replace(/[🌱🔧📈💡🏆]/gu,'').trim(), (p.weight*100)+'%']);
   });
-  rows.push(['Score Global','',getGlobalScore().toFixed(2), getMaturity(getGlobalScore()).label.replace(/[🌱🔧📈💡🏆]/g,'').trim(),'100%']);
+  rows.push(['Score Global','',getGlobalScore().toFixed(2), getMaturity(getGlobalScore()).label.replace(/[🌱🔧📈💡🏆]/gu,'').trim(),'100%']);
   const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
   const a = Object.assign(document.createElement('a'), {
     href: URL.createObjectURL(new Blob(['\uFEFF'+csv], { type: 'text/csv;charset=utf-8' })),
